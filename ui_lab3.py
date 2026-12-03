@@ -227,7 +227,7 @@ class Ui_MainWindow(object):
         self.btnLoadImage.setText(_translate("MainWindow", "Загрузить изображение"))
         self.btnSaveResult.setText(_translate("MainWindow", "Сохранить результат"))
         self.groupBoxGlobal.setTitle(_translate("MainWindow", "Глобальная пороговая обработка"))
-        self.radioOtsu.setText(_translate("MainWindow", "Метод Оцу (автоматический)"))
+        self.radioOtsu.setText(_translate("MainWindow", "Метод Оцу"))
         self.radioIterative.setText(_translate("MainWindow", "Метод итераций"))
         self.radioManual.setText(_translate("MainWindow", "Ручной порог:"))
         self.groupBoxAdaptive.setTitle(_translate("MainWindow", "Адаптивная пороговая обработка"))
