@@ -1,7 +1,7 @@
 import sys
 import time
 import numpy as np
-from PyQt5.QtWidgets import QApplication, QMainWindow, QFileDialog, QLabel, QMessageBox
+from PyQt5.QtWidgets import QApplication, QMainWindow, QFileDialog, QLabel, QMessageBox, QButtonGroup
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
 from PyQt5.QtGui import QImage, QPixmap
 from ui_lab3 import Ui_MainWindow
@@ -39,13 +39,17 @@ class MainWindow(QMainWindow):
         self.current_buffer = None
         self.worker = None
 
-        # Отключаем автоматическое масштабирование содержимого label
         self.ui.labelOriginal.setScaledContents(False)
         self.ui.labelResult.setScaledContents(False)
-
-        # Фиксируем минимальный размер label'ов
         self.ui.labelOriginal.setMinimumSize(400, 300)
         self.ui.labelResult.setMinimumSize(400, 300)
+
+        self.threshold_group = QButtonGroup(self)
+        self.threshold_group.addButton(self.ui.radioOtsu)
+        self.threshold_group.addButton(self.ui.radioIterative)
+        self.threshold_group.addButton(self.ui.radioManual)
+        self.threshold_group.addButton(self.ui.radioAdaptiveMean)
+        self.threshold_group.addButton(self.ui.radioAdaptiveGauss)
 
         self.ui.btnLoadImage.clicked.connect(self.load_image)
         self.ui.btnSaveResult.clicked.connect(self.save_image)
@@ -59,7 +63,24 @@ class MainWindow(QMainWindow):
         self.ui.radioEdges.toggled.connect(self.ui.comboEdgeOperator.setEnabled)
         self.ui.checkBinSegment.toggled.connect(self.on_bin_toggled)
 
+        self.ui.radioOtsu.toggled.connect(self._on_global_toggled)
+        self.ui.radioIterative.toggled.connect(self._on_global_toggled)
+        self.ui.radioManual.toggled.connect(self._on_global_toggled)
+        self.ui.radioAdaptiveMean.toggled.connect(self._on_adaptive_toggled)
+        self.ui.radioAdaptiveGauss.toggled.connect(self._on_adaptive_toggled)
+
         self.set_status("Загрузите изображение для начала работы")
+
+    def _on_global_toggled(self, checked: bool):
+        if checked:
+            self.ui.radioAdaptiveMean.setChecked(False)
+            self.ui.radioAdaptiveGauss.setChecked(False)
+
+    def _on_adaptive_toggled(self, checked: bool):
+        if checked:
+            self.ui.radioOtsu.setChecked(False)
+            self.ui.radioIterative.setChecked(False)
+            self.ui.radioManual.setChecked(False)
 
     def set_status(self, text: str):
         self.statusBar().showMessage(text)
@@ -116,11 +137,9 @@ class MainWindow(QMainWindow):
 
     def show_image(self, buffer: BufferWrapper, label: QLabel):
         q_img = self.buffer_to_qimage(buffer)
-        # Получаем доступный размер label (минус рамка)
         available_size = label.size()
         if available_size.width() <= 1 or available_size.height() <= 1:
             return
-        # Масштабируем pixmap под размер label с сохранением пропорций
         pixmap = QPixmap.fromImage(q_img).scaled(
             available_size.width() - 4,
             available_size.height() - 4,
@@ -138,7 +157,6 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
-        # Перерисовываем изображения при изменении размера окна
         self.refresh_views()
 
     def set_controls_enabled(self, enabled: bool):
