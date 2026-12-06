@@ -47,7 +47,6 @@ class MainWindow(QMainWindow):
         self.threshold_group = QButtonGroup(self)
         self.threshold_group.addButton(self.ui.radioOtsu)
         self.threshold_group.addButton(self.ui.radioIterative)
-        self.threshold_group.addButton(self.ui.radioManual)
         self.threshold_group.addButton(self.ui.radioAdaptiveMean)
         self.threshold_group.addButton(self.ui.radioAdaptiveGauss)
 
@@ -58,14 +57,12 @@ class MainWindow(QMainWindow):
         self.ui.actionSave.triggered.connect(self.save_image)
         self.ui.actionExit.triggered.connect(self.close)
 
-        self.ui.radioManual.toggled.connect(self.ui.spinManualThreshold.setEnabled)
         self.ui.radioLines.toggled.connect(self.ui.comboLineAngle.setEnabled)
         self.ui.radioEdges.toggled.connect(self.ui.comboEdgeOperator.setEnabled)
         self.ui.checkBinSegment.toggled.connect(self.on_bin_toggled)
 
         self.ui.radioOtsu.toggled.connect(self._on_global_toggled)
         self.ui.radioIterative.toggled.connect(self._on_global_toggled)
-        self.ui.radioManual.toggled.connect(self._on_global_toggled)
         self.ui.radioAdaptiveMean.toggled.connect(self._on_adaptive_toggled)
         self.ui.radioAdaptiveGauss.toggled.connect(self._on_adaptive_toggled)
 
@@ -80,7 +77,6 @@ class MainWindow(QMainWindow):
         if checked:
             self.ui.radioOtsu.setChecked(False)
             self.ui.radioIterative.setChecked(False)
-            self.ui.radioManual.setChecked(False)
 
     def set_status(self, text: str):
         self.statusBar().showMessage(text)
@@ -195,8 +191,6 @@ class MainWindow(QMainWindow):
             return ImageAlgorithms.threshold_otsu, (self.original_buffer,)
         if self.ui.radioIterative.isChecked():
             return ImageAlgorithms.threshold_iterative, (self.original_buffer,)
-        if self.ui.radioManual.isChecked():
-            return ImageAlgorithms.threshold_manual, (self.original_buffer, self.ui.spinManualThreshold.value())
         if self.ui.radioAdaptiveMean.isChecked():
             return ImageAlgorithms.adaptive_threshold, (
                 self.original_buffer,
