@@ -3,7 +3,6 @@ from buffer_wrapper import BufferWrapper
 
 
 class ImageAlgorithms:
-    """Основные алгоритмы варианта 9: пороговая обработка и сегментация."""
 
     @staticmethod
     def _report(callback, value):
